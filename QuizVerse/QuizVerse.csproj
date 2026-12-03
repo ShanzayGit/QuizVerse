@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>aspnet-QuizVerse-a34ad2f1-de11-41cb-a12b-1ef9741059ca</UserSecretsId>
+	  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+	  <SelfContained>true</SelfContained>
+
   </PropertyGroup>
 
   <ItemGroup>

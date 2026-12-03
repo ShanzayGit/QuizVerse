@@ -3,37 +3,36 @@
     ViewData["Title"] = "Login";
 }
 
-<div class="row justify-content-center mt-5">
+<div class="row justify-content-center mt-4">
     <div class="col-md-5">
-        <div class="card p-4 shadow-sm">
-            <h4 class="text-center mb-3">Login</h4>
+        <div class="card p-4">
+            <div class="icon-clay mx-auto mb-3"><i class="bi bi-person-circle"></i></div>
+            <h4 class="text-center mb-3">Welcome back</h4>
+
             @if (TempData["Info"] != null)
             {
                 <div class="alert alert-success">@TempData["Info"]</div>
             }
-            <form asp-action="Login" method="post">
-                <div asp-validation-summary="All" class="text-danger"></div>
 
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="All" class="text-danger mb-2"></div>
                 <div class="mb-3">
                     <label asp-for="Email" class="form-label"></label>
-                    <input asp-for="Email" class="form-control" />
-                    <span asp-validation-for="Email" class="text-danger"></span>
+                    <input asp-for="Email" class="form-control" autocomplete="off" />
                 </div>
                 <div class="mb-3">
                     <label asp-for="Password" class="form-label"></label>
-                    <input asp-for="Password" class="form-control" />
-                    <span asp-validation-for="Password" class="text-danger"></span>
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" />
                 </div>
                 <div class="form-check mb-3">
                     <input asp-for="RememberMe" class="form-check-input" />
                     <label asp-for="RememberMe" class="form-check-label"></label>
                 </div>
-
                 <button type="submit" class="btn btn-primary w-100">Login</button>
-                <a asp-action="ForgotPassword" class="d-block text-center mt-2">Forgot password?</a>
             </form>
 
-            <p class="text-center mt-3 mb-0">No account? <a asp-action="Signup">Sign up</a></p>
+            <a asp-action="ForgotPassword" class="d-block text-center mt-3">Forgot password?</a>
+            <p class="text-center mt-2 mb-0">No account? <a asp-action="Signup">Sign up</a></p>
         </div>
     </div>
 </div>
@@ -41,8 +40,3 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
-@* @section AuthButtons {
-    <div class="d-flex gap-2">
-        <a class="btn btn-primary" href="./SignUp">Sign Up</a>
-    </div>
-} *@

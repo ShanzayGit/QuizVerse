@@ -1,43 +1,44 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using QuizVerse.Models;
 using System.Diagnostics;
-using QuizVerse.Data;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
+using QuizVerse.Models;
 using QuizVerse.Repositories;
+using QuizVerse.Services;
 
-namespace QuizVerse.Controllers
+namespace QuizVerse.Controllers;
+
+public class HomeController : Controller
 {
-    public class HomeController : Controller
+    private readonly IQuizRepository _quizzes;
+    private readonly IMemoryCache _cache;
+
+    public HomeController(IQuizRepository quizzes, IMemoryCache cache)
     {
-        private readonly IQuizRepository _Quiz;
+        _quizzes = quizzes;
+        _cache = cache;
+    }
 
-        public HomeController(IQuizRepository quiz)
+    public async Task<IActionResult> Index()
+    {
+        var published = await _cache.GetOrCreateAsync(CacheKeys.PublishedQuizzes, async entry =>
         {
-            _Quiz = quiz;
-        }
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
+            return (await _quizzes.SearchAsync(publishedOnly: true)).ToList();
+        });
 
-        public async Task<IActionResult> Index()
-        {
+        ViewBag.QuizCount = published!.Count;
+        return View();
+    }
 
-            var published =( await _Quiz.GetAllAsync(publishedOnly:true)).ToList();
-            ViewBag.QuizCount = published.Count;
+    public IActionResult About() => View();
 
-            return View(published);
-        }
-        public IActionResult About()
-        {
-            return View();
-        }
+    public IActionResult Contact() => View();
 
-        public IActionResult Contact()
-        {
-            return View();
-        }
+    public IActionResult Privacy() => View();
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }

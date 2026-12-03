@@ -1,9 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using QuizVerse.Data;
-using QuizVerse.Models;
 using QuizVerse.Repositories;
 using QuizVerse.ViewModels;
 
@@ -12,28 +8,29 @@ namespace QuizVerse.Controllers;
 [Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
-    private readonly IUserRepository _User;
-    private readonly IQuizRepository _Quiz;
-    private readonly IAttemptRepository _Attempt;
+    private readonly IQuizRepository _quizzes;
+    private readonly IUserRepository _users;
+    private readonly IAttemptRepository _attempts;
 
-    public AdminController(IUserRepository user, IQuizRepository quiz, IAttemptRepository attempt)
+    public AdminController(IQuizRepository quizzes, IUserRepository users, IAttemptRepository attempts)
     {
-        _User = user;
-        _Quiz = quiz;
-        _Attempt=attempt;
+        _quizzes = quizzes;
+        _users = users;
+        _attempts = attempts;
     }
 
     public async Task<IActionResult> Dashboard()
     {
         var model = new AdminDashboardViewModel
         {
-            TotalQuizzes = await _Quiz.CountAsync(),
-            PublishedQuizzes = await _Quiz.CountAsync(true),
-            TotalUsers = await _User.CountAsync(),
-            RecentQuizzes = (await _Quiz.GetAllAsync()).Take(5).ToList()
+            TotalQuizzes = await _quizzes.CountAsync(),
+            PublishedQuizzes = await _quizzes.CountAsync(q => q.IsPublished),
+            TotalUsers = await _users.CountAsync(),
+            TotalAttempts = await _attempts.CountAsync(),
+            RecentQuizzes = (await _quizzes.GetAllAsync()).Take(5).ToList()
         };
         return View(model);
- 
     }
-    public async Task<IActionResult> Users() => View(await _User.GetAllAsync());
+
+    public async Task<IActionResult> Users() => View(await _users.GetAllAsync());
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using QuizVerse.Models;
 using QuizVerse.Repositories;
+using QuizVerse.Services;
 using QuizVerse.ViewModels;
 
 namespace QuizVerse.Controllers;
@@ -13,14 +14,17 @@ public class TakeQuizController : Controller
     private readonly IQuizRepository _quizzes;
     private readonly IQuestionRepository _questions;
     private readonly IAttemptRepository _attempts;
+    private readonly INotificationService _notify;
     private readonly UserManager<ApplicationUser> _userManager;
 
     public TakeQuizController(IQuizRepository quizzes, IQuestionRepository questions,
-                              IAttemptRepository attempts, UserManager<ApplicationUser> userManager)
+                              IAttemptRepository attempts, INotificationService notify,
+                              UserManager<ApplicationUser> userManager)
     {
         _quizzes = quizzes;
         _questions = questions;
         _attempts = attempts;
+        _notify = notify;
         _userManager = userManager;
     }
 
@@ -28,6 +32,15 @@ public class TakeQuizController : Controller
     {
         var quiz = await _quizzes.GetByIdAsync(id);
         if (quiz == null || !quiz.IsPublished) return NotFound();
+
+        // when this quiz was opened, kept on the server
+        HttpContext.Session.SetObject($"QuizStart_{id}", DateTime.Now);
+
+        // recently viewed quizzes, newest first, at most five
+        var recent = HttpContext.Session.GetObject<List<int>>("RecentQuizIds") ?? new List<int>();
+        recent.Remove(id);
+        recent.Insert(0, id);
+        HttpContext.Session.SetObject("RecentQuizIds", recent.Take(5).ToList());
 
         return View(new TakeQuizViewModel
         {
@@ -55,15 +68,24 @@ public class TakeQuizController : Controller
         }
 
         var now = DateTime.Now;
-        await _attempts.CreateAsync(new Attempt
+        var started = HttpContext.Session.GetObject<DateTime?>($"QuizStart_{quiz.Id}") ?? now;
+
+        await _attempts.AddAsync(new Attempt
         {
             QuizId = quiz.Id,
             UserId = _userManager.GetUserId(User)!,
             Score = score,
             TotalMarks = total,
-            StartTime = request.StartedOn > now ? now : request.StartedOn,
+            StartTime = started,
             EndTime = now
         });
+
+        HttpContext.Session.Remove($"QuizStart_{quiz.Id}");
+
+        var user = await _userManager.GetUserAsync(User);
+        await _notify.NotifyRoleAsync("Admin",
+            $"{user?.FullName} scored {score}/{total} on {quiz.Title}",
+            Url.Action("Index", "Attempts"));
 
         return Json(new { score, total, percent = total == 0 ? 0 : score * 100 / total });
     }

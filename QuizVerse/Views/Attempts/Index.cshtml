@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Attempts";
     bool isAdmin = User.IsInRole("Admin");
+    Layout = "_DashboardLayout";
 }
 
 <h3 class="mb-3">@(isAdmin ? "All Attempts" : "My Attempts")</h3>

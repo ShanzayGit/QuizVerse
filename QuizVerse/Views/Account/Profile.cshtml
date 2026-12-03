@@ -1,0 +1,57 @@
+﻿@model ProfileViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "My Profile";
+    bool isAdmin = User.IsInRole("Admin");
+    var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "?" : Model.FullName.Trim().Substring(0, 1).ToUpper();
+}
+
+<h2 class="mb-4">My Profile</h2>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4 text-center">
+            <div class="avatar-clay @(isAdmin ? "avatar-admin" : "") mx-auto mb-3">@initial</div>
+            <h4 class="mb-1">@Model.FullName</h4>
+            <p class="text-muted mb-3">@Model.Email</p>
+            <div class="mb-3">
+                <span class="badge @(isAdmin ? "bg-success" : "bg-primary")">@(isAdmin ? "Administrator" : "Quiz taker")</span>
+            </div>
+            <a asp-action="ChangePassword" class="btn btn-outline-primary btn-sm"><i class="bi bi-key"></i> Change password</a>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h5 class="mb-3">Edit profile</h5>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+
+            <form asp-action="Profile" method="post">
+                <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" readonly />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

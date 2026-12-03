@@ -1,0 +1,42 @@
+﻿@model List<Notification>
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "_DashboardLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Notifications</h3>
+    <form asp-action="MarkAllRead" method="post">
+        <button type="submit" class="btn btn-outline-primary btn-sm">Mark all read</button>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">You have no notifications yet.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var n in Model)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-start @(n.IsRead ? "" : "fw-bold")">
+                <div>
+                    @if (!string.IsNullOrEmpty(n.Url))
+                    {
+                        <a href="@n.Url" class="text-decoration-none">@n.Message</a>
+                    }
+                    else
+                    {
+                        @n.Message
+                    }
+                    <div class="small text-muted fw-normal">@n.CreatedOn.ToString("dd MMM yyyy, hh:mm tt")</div>
+                </div>
+                @if (!n.IsRead)
+                {
+                    <span class="badge bg-danger">New</span>
+                }
+            </div>
+        }
+    </div>
+}

@@ -1,43 +1,40 @@
 ﻿@model SignupViewModel
 @{
-    ViewData["Title"] = "SignUp";
+    ViewData["Title"] = "Sign Up";
 }
-<div class="container">
-    <h1 class="mb-4">Creat Account</h1>
 
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card p-4">
-                <h5 class="card-title text-center mb-3">SignUp</h5>
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <div class="icon-clay mx-auto mb-3"><i class="bi bi-person-plus"></i></div>
+            <h4 class="text-center mb-3">Create account</h4>
 
-                <form asp-action="SignUp" method="post">
-                    <div class="mb-3 text-danger" asp-validation-summary="All" >
-                        <label asp-for="Email" class="form-label">Email</label>
-                        <input asp-for="Email" type="email" class="form-control" id="email" placeholder="abc@email.com" name="Email" />
-                        <span asp-asp-validation-for="Email" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="FullName" class="form-label">Name</label>
-                        <input asp-for="FullName" type="text" class="form-control" id="name" placeholder="Imran Khan" name="FullName" />
-                        <span asp-asp-validation-for="FullName" class="text-danger"></span>
+            <form asp-action="Signup" method="post">
+                <div asp-validation-summary="All" class="text-danger mb-2"></div>
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+            </form>
 
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label">Password</label>
-                        <input asp-for ="Password" type="password" class="form-control" id="password" name="Password"/>
-                        <span asp-asp-validation-for="Password" class="text-danger"></span>
-
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="ConfirmPassword" class="form-check-label">Confirm Password</label>
-                        <input asp-for="ConfirmPassword" type="password" class="form-control" id="ConfirmPassword" name="ConfirmPassword" />
-                        <span asp-asp-validation-for="ConfirmPassword" class="text-danger"></span>
-
-                    </div>
-                    <button type="submit" class="btn btn-outline-primary w-100">SignUp</button>
-                </form>
-                <p class="text-success-emphasis text-center">Already have an Account? <a asp-action="Login" class="link-info">Login</a></p>
-            </div>
+            <p class="text-center mt-3 mb-0">Already registered? <a asp-action="Login">Login</a></p>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

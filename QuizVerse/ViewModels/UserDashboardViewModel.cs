@@ -9,6 +9,7 @@ namespace QuizVerse.ViewModels
         public List<Attempt> RecentAttempts { get; set; } = new();
 
         public List<Quiz> AvailableQuizzes { get; set; } = new();
+        public List<Quiz> RecentQuizzes { get; set; } = new();
     }
 }
 

@@ -2,9 +2,7 @@
 
 namespace QuizVerse.Repositories;
 
-public interface IQuestionRepository
+public interface IQuestionRepository : IRepository<Question>
 {
     Task<IEnumerable<Question>> GetByQuizAsync(int quizId);
-    Task<int> AddAsync(Question question);
-    Task<bool> DeleteAsync(int id);
 }

@@ -2,11 +2,8 @@
 
 namespace QuizVerse.Repositories;
 
-public interface IAttemptRepository
+public interface IAttemptRepository : IRepository<Attempt>
 {
-    Task<int> CreateAsync(Attempt attempt);
     Task<IEnumerable<Attempt>> GetByUserAsync(string userId);
-    Task<IEnumerable<Attempt>> GetAllAsync();
     Task<AttemptStats> GetStatsByUserAsync(string userId);
-    Task<int> CountAsync();
 }

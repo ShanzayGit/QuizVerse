@@ -1,0 +1,38 @@
+﻿@model List<Quiz>
+
+@if (Model.Any())
+{
+    <div class="row g-3">
+        @foreach (var quiz in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@quiz.Title</h5>
+                        <p class="card-text text-muted">@quiz.Description</p>
+                        <span class="badge bg-primary me-1">@quiz.QuestionCount Questions</span>
+                        <span class="badge bg-secondary">@quiz.TimeLimitMinutes min</span>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-3">
+                        @if (User.IsInRole("User"))
+                        {
+                            <a class="btn btn-primary w-100" asp-controller="TakeQuiz" asp-action="Start" asp-route-id="@quiz.Id">Start Quiz</a>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="btn btn-outline-primary w-100" asp-controller="Admin" asp-action="Dashboard">Open Dashboard</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-primary w-100" asp-controller="Account" asp-action="Login">Login to Start</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <p class="text-center text-muted">No quizzes have been published yet.</p>
+}

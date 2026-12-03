@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using QuizVerse.Models;
 using QuizVerse.Repositories;
+using QuizVerse.Services;
 using QuizVerse.ViewModels;
 
 namespace QuizVerse.Controllers;
@@ -11,11 +13,13 @@ public class QuestionsController : Controller
 {
     private readonly IQuizRepository _quizzes;
     private readonly IQuestionRepository _questions;
+    private readonly IMemoryCache _cache;
 
-    public QuestionsController(IQuizRepository quizzes, IQuestionRepository questions)
+    public QuestionsController(IQuizRepository quizzes, IQuestionRepository questions, IMemoryCache cache)
     {
         _quizzes = quizzes;
         _questions = questions;
+        _cache = cache;
     }
 
     public async Task<IActionResult> Index(int quizId)
@@ -53,6 +57,8 @@ public class QuestionsController : Controller
         };
 
         await _questions.AddAsync(question);
+        _cache.Remove(CacheKeys.PublishedQuizzes);
+
         return RedirectToAction(nameof(Index), new { quizId = form.QuizId });
     }
 
@@ -60,6 +66,8 @@ public class QuestionsController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var ok = await _questions.DeleteAsync(id);
+        if (ok) _cache.Remove(CacheKeys.PublishedQuizzes);
+
         return Json(new { success = ok });
     }
 }

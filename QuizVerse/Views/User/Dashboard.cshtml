@@ -1,139 +1,62 @@
 ﻿@model UserDashboardViewModel
 @{
-    Layout = null;
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "My Dashboard";
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - QuizVerse</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-</head>
-<body>
-    <div class="container-fluid">
-        <div class="row min-vh-100">
 
-            <nav class="col-md-3 col-lg-2 bg-primary-subtle  text-dark p-3">
-                <h4 class="mb-4">QuizVerse</h4>
-                <ul class="nav nav-pills flex-column gap-1">
-                    <li class="nav-item">
-                        <a class="nav-link active" asp-controller="User" asp-action="Dashboard">
-                            <i class="bi bi-speedometer2 me-2"></i>Dashboard
-                        </a>
-                    </li>
-                    @* <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Quizzes" asp-action="Index">
-                            <i class="bi bi-journal-text me-2"></i>Quizzes
-                        </a>
-                    </li> *@
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Attempts" asp-action="Index">
-                            <i class="bi bi-bar-chart me-2"></i>My Attempts
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" href="#Available">
-                            <i class="bi bi-pie-chart me-2"></i>Available quizess
-                        </a>
-                    </li>
-                    <li class="nav-item mt-4">
-                        <form asp-controller="Account" asp-action="Logout" method="post">
-                            <button type="submit" class="nav-link text-dark btn btn-link text-start w-100">
-                                <i class="bi bi-box-arrow-left me-2"></i>Logout
-                            </button>
-                        </form>
-                    </li>
-                </ul>
-            </nav>
+<h2 class="mb-4">Welcome back, @Model.FullName</h2>
 
-            <main class="col-md-9 col-lg-10 p-4">
-                <div class="container m-2 p-2">
-                    <h4 class="lead fw-bolder fs-2">Welcome back, @Model.FullName</h4>
-                    <div class="row p-2 m-2">
-
-                        <div class="col-12 col-md-6 ">
-                            <div class="card bg-secondary-subtle">
-                                <div class="card-body">
-                                    <p class="card-title text-secondary">Quizzes Taken</p>
-                                    <p class="card-text">@Model.Stats.TotalAttempts</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 ">
-                            <div class="card bg-secondary-subtle">
-                                <div class="card-body">
-                                    <p class="card-title text-secondary">Average</p>
-                                    <p class="card-text">@Model.Stats.AveragePercentage.ToString("F2") %</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row p-2 m-2">
-                        <div class="col-12 card bg-secondary-subtle">
-                            <div class="card-body">
-                                <p class="card-title text-secondary">Best Score</p>
-                                <p class="card-text">@Model.Stats.BestPercentage.ToString("F2") %</p>
-                            </div>
-                        </div>
-                    </div>
-                    <h4 class="mt-4 mb-3" id="Available">Available Quizzes</h4>
-
-                    <div class="row g-3">
-                        @foreach (var m in Model.AvailableQuizzes)
-                        {
-                            <div class="col-md-6 col-lg-4">
-                                <div class="card h-100 shadow-sm">
-                                    <div class="card-body">
-                                        <h5 class="card-title">@m.Title</h5>
-                                        <p class="card-text text-muted">@m.Description</p>
-                                        <span class="badge bg-primary me-1"><i class="bi bi-question-circle"></i> @m.QuestionCount Questions</span>
-                                        <span class="badge bg-secondary"><i class="bi bi-clock"></i> @m.TimeLimitMinutes min</span>
-                                    </div>
-                                    <div class="card-footer bg-white border-0 pb-3">
-                                        <a asp-controller="TakeQuiz" asp-action="Start" asp-route-id="@m.Id" class="btn btn-primary w-100">Start Quiz</a>
-                                    </div>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                    <table class="table table-striped m-2 ">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Quiz  </th>
-                                <th>Score </th>
-                                <th>Time Taken </th>
-                                <th>Submitted On </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if(Model.RecentAttempts.Any())
-                            {
-                                foreach(var m in Model.RecentAttempts)
-                                {
-                                <tr>
-                                    <td>@m.QuizTitle</td>
-                                    <td>@m.Score / @m.TotalMarks</td>
-                                    <td>@((m.EndTime-m.StartTime).TotalMinutes.ToString("0.0")) min</td>
-                                    <td>@m.EndTime.ToString("dd MMM yyyy ")</td>
-                                    </tr>
-                                }
-                            }
-                            else
-                            {
-                                <tr>
-                                    <td colspan="4" class="text-center text-muted py-3">No attempts yet. Start a quiz to see your results here.</td>
-                                </tr>
-
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </main>
-
-        </div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card"><div class="stat-label">Quizzes taken</div><h3 class="stat-value">@Model.Stats.TotalAttempts</h3></div>
     </div>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    <div class="col-md-4">
+        <div class="card stat-card"><div class="stat-label">Average score</div><h3 class="stat-value">@Model.Stats.AveragePercentage.ToString("F2")%</h3></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card"><div class="stat-label">Best score</div><h3 class="stat-value">@Model.Stats.BestPercentage.ToString("F2")%</h3></div>
+    </div>
+</div>
+
+<h4 id="available" class="mb-3">Available Quizzes</h4>
+@await Component.InvokeAsync("LatestQuizzes", new { count = 50 })
+
+@if (Model.RecentQuizzes.Any())
+{
+    <h5 class="mt-4">Recently viewed</h5>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        @foreach (var q in Model.RecentQuizzes)
+        {
+            <a class="btn btn-outline-primary btn-sm" asp-controller="TakeQuiz" asp-action="Start" asp-route-id="@q.Id">@q.Title</a>
+        }
+    </div>
+}
+
+<div class="card p-3 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Recent Attempts</h5>
+        <a asp-controller="Attempts" asp-action="Index" class="btn btn-outline-primary btn-sm">View all</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+            <thead class="table-dark">
+                <tr><th>Quiz</th><th>Score</th><th>Time</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.RecentAttempts)
+                {
+                    <tr>
+                        <td>@a.QuizTitle</td>
+                        <td>@a.Score / @a.TotalMarks <span class="badge bg-primary">@a.Percentage%</span></td>
+                        <td>@((a.EndTime - a.StartTime).TotalMinutes.ToString("0.0")) min</td>
+                        <td>@a.EndTime.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+                @if (!Model.RecentAttempts.Any())
+                {
+                    <tr><td colspan="4" class="text-center text-muted py-3">No attempts yet. Start a quiz to see your results here.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
