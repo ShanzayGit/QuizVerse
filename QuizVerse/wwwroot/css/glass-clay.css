@@ -573,3 +573,70 @@ input:-webkit-autofill {
         color: var(--terracotta-light) !important;
     }
 }
+/* ---------- Green hover, focus and press instead of Bootstrap blue ---------- */
+:root {
+    --focus-green: rgba(79, 122, 82, 0.65);
+}
+
+/* keyboard focus anywhere: green ring */
+:focus-visible {
+    outline: 3px solid var(--focus-green);
+    outline-offset: 2px;
+}
+
+/* every button type uses the green focus ring */
+.btn[class*="btn-"] {
+    --bs-btn-focus-shadow-rgb: 79, 122, 82;
+}
+
+/* cream and outline buttons: keep the cream fill, show a green border on hover, focus and press */
+.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger, .btn-outline-info, .btn-light {
+    --bs-btn-hover-bg: var(--glass-strong);
+    --bs-btn-active-bg: rgba(255, 250, 243, 0.95);
+    --bs-btn-hover-border-color: var(--sage);
+    --bs-btn-active-border-color: var(--sage);
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-active-color: var(--ink);
+}
+
+.btn-outline-primary {
+    --bs-btn-hover-color: var(--terracotta);
+    --bs-btn-active-color: var(--terracotta);
+}
+
+.btn-outline-danger {
+    --bs-btn-hover-color: var(--rose);
+    --bs-btn-active-color: var(--rose);
+}
+
+.btn-outline-info {
+    --bs-btn-hover-color: var(--sky);
+    --bs-btn-active-color: var(--sky);
+}
+
+/* hover: soft green ring on every button except plain link buttons */
+.btn:not(.btn-link):hover {
+    outline: 2px solid rgba(79, 122, 82, 0.45);
+    outline-offset: 2px;
+}
+
+/* pressed and focused: stronger green ring */
+.btn:not(.btn-link):active,
+.btn:not(.btn-link):focus-visible {
+    outline: 3px solid var(--focus-green);
+    outline-offset: 2px;
+}
+
+/* sidebar links, tick boxes and the toast close button */
+.nav-link:focus-visible,
+.btn-close:focus,
+.navbar-toggler:focus {
+    outline: 3px solid var(--focus-green);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.form-check-input:focus {
+    border-color: transparent;
+    box-shadow: var(--well), 0 0 0 3px rgba(79, 122, 82, 0.35);
+}

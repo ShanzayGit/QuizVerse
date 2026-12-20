@@ -15,14 +15,17 @@
             }
 
             <form asp-action="Login" method="post">
-                <div asp-validation-summary="All" class="text-danger mb-2"></div>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
                 <div class="mb-3">
                     <label asp-for="Email" class="form-label"></label>
                     <input asp-for="Email" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
                 <div class="mb-3">
                     <label asp-for="Password" class="form-label"></label>
                     <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
                 <div class="form-check mb-3">
                     <input asp-for="RememberMe" class="form-check-input" />

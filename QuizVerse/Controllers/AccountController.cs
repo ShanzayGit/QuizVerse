@@ -69,12 +69,12 @@ namespace QuizVerse.Controllers
 
             var result = await _signInManager.PasswordSignInAsync(
                 model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
-
             if (result.IsLockedOut)
             {
-                ModelState.AddModelError(string.Empty, "Too many failed attempts. Try again in 5 minutes.");
+                ModelState.AddModelError(string.Empty, "Too many failed attempts. Please try again in 5 minutes.");
                 return View(model);
             }
+
            if (result.Succeeded)
             {
                 var user = await _userManager.FindByEmailAsync(model.Email);
@@ -83,6 +83,8 @@ namespace QuizVerse.Controllers
 
                 return RedirectToAction("Dashboard", "User");
             }
+            ModelState.AddModelError(string.Empty, "Invalid email or password. Please check your details and try again.");
+
             return View(model);
         }
 

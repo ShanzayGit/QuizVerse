@@ -1,0 +1,99 @@
+﻿@model List<ContactMessage>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Messages";
+    var unread = Model.Count(m => !m.IsRead);
+}
+@Html.AntiForgeryToken()
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Messages</h2>
+    <span id="unreadBadge" class="badge @(unread > 0 ? "bg-primary" : "bg-success")">@(unread > 0 ? $"{unread} unread" : "All read")</span>
+</div>
+
+<div id="emptyMessage" class="card p-4 text-center text-muted @(Model.Any() ? "d-none" : "")">No messages yet.</div>
+
+@foreach (var m in Model)
+{
+    <div class="card p-3 mb-3" id="msg-@m.Id">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+                <h5 class="mb-1">
+                    @m.Subject
+                    @if (!m.IsRead)
+                    {
+                        <span class="badge bg-danger ms-1 new-badge">New</span>
+                    }
+                </h5>
+                <div class="text-muted small">
+                    From <strong>@m.Name</strong> (<a href="mailto:@(m.Email)">@m.Email</a>) &middot; @m.CreatedOn.ToString("dd MMM yyyy, hh:mm tt")
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                @if (!m.IsRead)
+                {
+                    <button type="button" class="btn btn-outline-primary btn-sm btn-read" data-id="@m.Id">Mark read</button>
+                }
+                <a class="btn btn-outline-secondary btn-sm" href="mailto:@(m.Email)?subject=@(Uri.EscapeDataString("Re: " + m.Subject))">Reply</a>
+                <button type="button" class="btn btn-outline-danger btn-sm btn-del" data-id="@m.Id">Delete</button>
+            </div>
+        </div>
+        <p class="mt-3 mb-0" style="white-space: pre-wrap;">@m.Body</p>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            // count the New tags left on the page and update the badge
+            function refreshUnread() {
+                var unread = $(".new-badge").length;
+                $("#unreadBadge")
+                    .text(unread === 0 ? "All read" : unread + " unread")
+                    .toggleClass("bg-primary", unread > 0)
+                    .toggleClass("bg-success", unread === 0);
+            }
+
+            function refreshEmpty() {
+                if ($("[id^='msg-']").length === 0) $("#emptyMessage").removeClass("d-none");
+            }
+
+            // $.post : mark as read
+            $(".btn-read").on("click", function () {
+                var button = $(this);
+                var id = button.data("id");
+
+                $.post("/Messages/MarkRead", { id: id, __RequestVerificationToken: token }, function (res) {
+                    if (res.success) {
+                        button.remove();
+                        $("#msg-" + id + " .new-badge").remove();
+                        refreshUnread();
+                    }
+                });
+            });
+
+            // $.ajax : delete
+            $(".btn-del").on("click", function () {
+                var id = $(this).data("id");
+                if (!confirm("Delete this message?")) return;
+
+                $.ajax({
+                    url: "/Messages/Delete/" + id,
+                    type: "DELETE",
+                    headers: { "RequestVerificationToken": token },
+                    success: function (res) {
+                        if (res.success) {
+                            $("#msg-" + id).fadeOut(300, function () {
+                                $(this).remove();
+                                refreshUnread();
+                                refreshEmpty();
+                            });
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

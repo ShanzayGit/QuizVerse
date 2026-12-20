@@ -13,4 +13,5 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<AnswerOption> AnswerOptions => Set<AnswerOption>();
     public DbSet<Attempt> Attempts => Set<Attempt>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 }

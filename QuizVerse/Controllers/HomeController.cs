@@ -32,8 +32,6 @@ public class HomeController : Controller
 
     public IActionResult About() => View();
 
-    public IActionResult Contact() => View();
-
     public IActionResult Privacy() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
