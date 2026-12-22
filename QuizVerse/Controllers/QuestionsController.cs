@@ -8,7 +8,7 @@ using QuizVerse.ViewModels;
 
 namespace QuizVerse.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Policy = "CanManageQuizzes")]
 public class QuestionsController : Controller
 {
     private readonly IQuizRepository _quizzes;

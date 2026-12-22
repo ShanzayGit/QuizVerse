@@ -1,4 +1,5 @@
-﻿
+﻿using System.Security.Claims;
+using QuizVerse.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -46,6 +47,8 @@ namespace QuizVerse.Controllers
             if (result.Succeeded)
             {
                 await _userManager.AddToRoleAsync(user, "User");
+                await _userManager.AddClaimAsync(user, new Claim(AppClaims.Permission, AppClaims.TakeQuizzes));
+
                 await _signInManager.SignInAsync(user, isPersistent: false);
                 var allUsers = await _userManager.Users.ToListAsync();
 

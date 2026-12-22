@@ -7,7 +7,7 @@ using QuizVerse.Services;
 
 namespace QuizVerse.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Policy = "CanManageQuizzes")]
 public class QuizzesController : Controller
 {
     private readonly IQuizRepository _quizzes;
